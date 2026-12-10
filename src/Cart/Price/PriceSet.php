@@ -24,7 +24,7 @@ use Windwalker\Utilities\Str;
  *
  * @method PriceObject plus(string $name, string | PriceObject $price)
  * @method PriceObject minus(string $name, string | PriceObject $price)
- * @method PriceObject divide(string $name, string | PriceObject $price, int $scale = null)
+ * @method PriceObject divide(string $name, string | PriceObject $price, int $scale)
  * @method PriceObject exactlyDivide(string $name, string | PriceObject $price)
  * @method PriceObject multiply(string $name, string | PriceObject $price)
  * @method PriceObject remainder(string $name, string | PriceObject $price)

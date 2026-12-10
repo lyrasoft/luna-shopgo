@@ -14,7 +14,7 @@ use Lyrasoft\ShopGo\Entity\Currency;
  *
  * @method PriceObject plus(mixed $price)
  * @method PriceObject minus(mixed $price)
- * @method PriceObject divide(mixed $price, int $scale = null, $roundingMode = RoundingMode::UNNECESSARY)
+ * @method PriceObject divide(mixed $price, int $scale, RoundingMode $roundingMode = RoundingMode::Unnecessary)
  * @method PriceObject exactlyDivide(mixed $price)
  * @method PriceObject multiply(mixed $price)
  * @method PriceObject remainder(mixed $price)
@@ -144,7 +144,7 @@ class PriceObject implements \JsonSerializable, \Stringable
 
     public function format(Currency $currency, bool $addCode = false): string
     {
-        $raw = $this->price->toScale(static::DEFAULT_SCALE, RoundingMode::HALF_UP)->toFloat();
+        $raw = $this->price->toScale(static::DEFAULT_SCALE, RoundingMode::HalfUp)->toFloat();
 
         return $currency->formatPrice($raw, $addCode);
     }
@@ -262,7 +262,7 @@ class PriceObject implements \JsonSerializable, \Stringable
     {
         $data = $this->toArray();
 
-        $data['price'] = $data['price']->toScale(static::DEFAULT_SCALE, RoundingMode::HALF_CEILING);
+        $data['price'] = $data['price']->toScale(static::DEFAULT_SCALE, RoundingMode::HalfCeiling);
 
         return $data;
     }

@@ -4,7 +4,7 @@
     "type": "luna-package",
     "require": {
         "php": ">=8.4.6",
-        "brick/math": "*",
+        "brick/math": ">=0.15.0 <0.21.0||^1.0",
         "lyrasoft/luna": "^2.2",
         "lyrasoft/favorite": "^1.0"
     },
