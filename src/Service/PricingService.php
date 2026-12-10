@@ -40,11 +40,11 @@ class PricingService
 
         if ($method === DiscountMethod::NONE) {
             return BigDecimal::of((string) $origin)
-                ->toScale($scale, RoundingMode::HALF_UP);
+                ->toScale($scale, RoundingMode::HalfUp);
         }
 
-        $origin = BigDecimal::of((string) $origin)->toScale($scale, RoundingMode::HALF_UP);
-        $modify = BigDecimal::of((string) $modify)->toScale($scale, RoundingMode::HALF_UP);
+        $origin = BigDecimal::of((string) $origin)->toScale($scale, RoundingMode::HalfUp);
+        $modify = BigDecimal::of((string) $modify)->toScale($scale, RoundingMode::HalfUp);
 
         if ($method === DiscountMethod::FIXED) {
             // New price should not greater than origin.
@@ -58,7 +58,7 @@ class PricingService
 
         if ($method === DiscountMethod::OFFSETS) {
             $newPrice = $origin->plus($modify)
-                ->toScale($scale, RoundingMode::HALF_UP);
+                ->toScale($scale, RoundingMode::HalfUp);
 
             if ($newPrice->isLessThan(0)) {
                 $newPrice = BigDecimal::of(0);
@@ -72,10 +72,10 @@ class PricingService
         $newPrice = $origin->dividedBy(
             100,
             PriceObject::DEFAULT_SCALE,
-            RoundingMode::HALF_CEILING
+            RoundingMode::HalfCeiling
         )
             ->multipliedBy($modify)
-            ->toScale($scale, RoundingMode::HALF_UP);
+            ->toScale($scale, RoundingMode::HalfUp);
 
         $diff = $newPrice->minus($origin);
 
@@ -90,16 +90,16 @@ class PricingService
         return $this->pricingByMethod($price, $discount->price, $discount->method, $diff);
     }
 
-    public function pricingByMethodAndFormat(
-        mixed $price,
-        mixed $offsets,
-        DiscountMethod|string $method,
-        bool $addCode = false
-    ): string {
-        $price = $this->pricingByMethod($price, $offsets, $method);
-
-        return $this->formatPrice($price, $addCode);
-    }
+    // public function pricingByMethodAndFormat(
+    //     mixed $price,
+    //     mixed $offsets,
+    //     DiscountMethod|string $method,
+    //     bool $addCode = false
+    // ): string {
+    //     $price = $this->pricingByMethod($price, $offsets, $method);
+    //
+    //     return $this->formatPrice($price, $addCode);
+    // }
 
     public static function calcAmount(mixed $base, iterable $offsetsList): BigDecimal
     {
