@@ -257,7 +257,8 @@ class CartController
 
     private function validatePositiveQuantity(mixed $quantity): int
     {
-        if ((!is_int($quantity) && !is_string($quantity))
+        if (
+            (!is_int($quantity) && !is_string($quantity))
             || !preg_match('/^\d+$/D', (string) $quantity)
         ) {
             throw new ValidateFailException('Quantity must be a positive integer.');
