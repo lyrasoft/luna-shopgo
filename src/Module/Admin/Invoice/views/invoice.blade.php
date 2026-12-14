@@ -180,7 +180,7 @@ $currency = $app->service(CurrencyResolver::class);
                             @lang('shopgo.order.payment.data.title')
                         </h4>
                         <div>
-                            {!! nl2br(html_escape($order->paymentData->formatted)) !!}
+                            {!! html_escape($order->paymentData->formatted, true) !!}
                         </div>
                     </td>
                     <td class="l-address-table__shipping">
@@ -188,7 +188,7 @@ $currency = $app->service(CurrencyResolver::class);
                             @lang('shopgo.order.shipping.data.title')
                         </h4>
                         <div>
-                            {!! nl2br(html_escape($order->shippingData->formatted)) !!}
+                            {!! html_escape($order->shippingData->formatted, true) !!}
                         </div>
                     </td>
                 </tr>
