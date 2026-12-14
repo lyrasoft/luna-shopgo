@@ -6,6 +6,7 @@ namespace Lyrasoft\ShopGo\Service;
 
 use Lyrasoft\ShopGo\Cart\CartData;
 use Lyrasoft\ShopGo\Cart\CartItem;
+use Lyrasoft\ShopGo\Entity\AdditionalPurchaseAttachment;
 use Lyrasoft\ShopGo\Entity\Order;
 use Lyrasoft\ShopGo\Entity\OrderItem;
 use Lyrasoft\ShopGo\Entity\Product;
@@ -39,6 +40,10 @@ class StockService
     public function checkStockOrReport(CartData $cartData): void
     {
         foreach ($cartData->getCheckedItems() as $item) {
+            if ($item->quantity < 1) {
+                throw new ValidateFailException('Product quantity must be a positive integer.');
+            }
+
             if ($item->isOutOfStock()) {
                 /** @var Product $product */
                 $title = $this->getTitleFromCartItem($item);
@@ -49,6 +54,26 @@ class StockService
             }
 
             foreach ($item->attachments as $attachment) {
+                if ($attachment->quantity < 1) {
+                    throw new ValidateFailException('Additional purchase quantity must be a positive integer.');
+                }
+
+                /** @var AdditionalPurchaseAttachment|null $attachmentEntity */
+                $attachmentEntity = $this->orm->findOne(
+                    AdditionalPurchaseAttachment::class,
+                    (int) $attachment->key
+                );
+
+                if (!$attachmentEntity) {
+                    throw new ValidateFailException('Invalid additional purchase attachment.');
+                }
+
+                $maxQuantity = $attachmentEntity->maxQuantity ?: 30;
+
+                if ($attachment->quantity > $maxQuantity) {
+                    throw new ValidateFailException('Additional purchase quantity exceeds the allowed maximum.');
+                }
+
                 $title = $this->getTitleFromCartItem($item);
 
                 if ($attachment->isOutOfStock()) {

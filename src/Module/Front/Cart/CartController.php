@@ -51,6 +51,8 @@ class CartController
             $attachments,
         ] = $app->input('product_id', 'variant_id', 'quantity', 'attachments')->values();
 
+        $quantity = $this->validatePositiveQuantity($quantity);
+
         /** @var ProductVariant $variant */
         [$product, $variant] = $app->call(
             [$this, 'validateProductVariant'],
@@ -63,6 +65,10 @@ class CartController
         $attachments = (array) $attachments;
 
         if ($attachments !== []) {
+            foreach ($attachments as $attachmentId => $attachmentQuantity) {
+                $attachments[$attachmentId] = $this->validatePositiveQuantity($attachmentQuantity);
+            }
+
             $app->call(
                 [$this, 'validateAdditionalPurchase'],
                 [
@@ -72,7 +78,7 @@ class CartController
             );
         }
 
-        $cartStorage->addToCart($variant->id, (int) $quantity, compact('attachments'));
+        $cartStorage->addToCart($variant->id, $quantity, compact('attachments'));
 
         return array_values($cartStorage->getStoredItems());
     }
@@ -89,6 +95,10 @@ class CartController
     public function updateQuantities(AppContext $app, CartStorage $cartStorage): bool
     {
         $values = (array) $app->input('values');
+
+        foreach ($values as $key => $quantity) {
+            $values[$key] = $this->validatePositiveQuantity($quantity);
+        }
 
         $cartStorage->updateQuantities($values);
 
@@ -214,8 +224,23 @@ class CartController
 
         $attachItems = $orm->findList(AdditionalPurchaseAttachment::class, ['id' => $attachmentIds])->all();
 
+        if (count($attachItems) !== count($attachments)) {
+            throw new ValidateFailException('Invalid additional purchase attachment.');
+        }
+
         foreach ($attachItems as $attachItem) {
             [$product, $variant] = $additionalPurchaseService->validateAttachment($attachItem, $targetProduct);
+
+            $quantity = $attachments[$attachItem->id];
+            $maxQuantity = $attachItem->maxQuantity ?: 30;
+
+            if ($variant->subtract) {
+                $maxQuantity = min($maxQuantity, VariantService::getAvailableQuantity($variant, $product));
+            }
+
+            if ($quantity > $maxQuantity) {
+                throw new ValidateFailException('Additional purchase quantity exceeds the allowed maximum.');
+            }
 
             if (VariantService::isOutOfStock($variant, $product)) {
                 throw new ValidateFailException(
@@ -228,6 +253,28 @@ class CartController
                 );
             }
         }
+    }
+
+    private function validatePositiveQuantity(mixed $quantity): int
+    {
+        if (
+            (!is_int($quantity) && !is_string($quantity))
+            || !preg_match('/^\d+$/D', (string) $quantity)
+        ) {
+            throw new ValidateFailException('Quantity must be a positive integer.');
+        }
+
+        if (is_string($quantity)) {
+            $quantity = ltrim($quantity, '0') ?: '0';
+        }
+
+        $quantity = filter_var($quantity, FILTER_VALIDATE_INT);
+
+        if ($quantity === false || $quantity < 1) {
+            throw new ValidateFailException('Quantity must be a positive integer.');
+        }
+
+        return $quantity;
     }
 
     public function getLocation(AppContext $app, ORM $orm): ?Location
